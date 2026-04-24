@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Leveling RPG</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-background">
+            <div class="splash-particles"></div>
+            <div class="splash-shadows"></div>
+        </div>
+        <div class="splash-content">
+            <div class="splash-logo">✦ SOLO LEVELING ✦</div>
+            <div class="splash-tap-area" id="splash-tap-area">
+                <div class="tap-button">▶ CHẠM ĐỂ VÀO GAME</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FADE SCREEN -->
+    <div id="fade-screen" class="fade-screen hidden"></div>
+    <div id="game-container">
+        <!-- HEADER -->
+        <header class="game-header">
+            <!-- Profile/Stats Panel - Top Left -->
+            <div class="header-left">
+                <div class="profile-icon" id="profile-icon">
+                    <span class="icon-avatar">👤</span>
+                </div>
+            </div>
+
+            <!-- Resources Display - Top Right -->
+            <div class="header-right">
+                <div class="resource-item">
+                    <span class="resource-icon">💰</span>
+                    <span class="resource-value" id="gold-display">0</span>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-icon">⭐</span>
+                    <span class="resource-value" id="exp-display">0</span>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-icon">🎒</span>
+                    <span class="resource-value" id="items-display">0</span>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-icon">🔹</span>
+                    <span class="resource-value" id="crystal-chunks-display">0</span>
+                </div>
+                <div class="resource-item">
+                    <span class="resource-icon">🌑</span>
+                    <span class="resource-value" id="shadow-fragments-display">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- PROFILE MODAL (Hidden by default) -->
+        <div id="profile-modal" class="modal hidden">
+            <div class="profile-panel">
+                <!-- small corner close -->
+                <button class="status-close" id="close-profile-panel">×</button>
+                <!-- big status title -->
+                <div class="status-title">STATUS</div>
+                <!-- level / job / title centered under STATUS -->
+                <div class="top-info-row">
+                    <div class="level-display">
+                        <span id="player-level-name">1</span>
+                        <span class="level-label">LEVEL</span>
+                    </div>
+                    <div class="other-info">
+                        <div class="job-display">JOB: <span id="player-job">None</span></div>
+                        <div class="title-display">TITLE: <span id="player-title"></span></div>
+                        <div class="rank-display">RANK: <span id="player-rank">E</span></div>
+                    </div>
+                </div>
+                
+                <!-- HP and MP bars -->
+                <div class="stats-bars">
+                    <div class="stat-row">
+                        <div class="bar-container">
+                            <div class="bar-label"><span class="icon-hp">➕</span> HP</div>
+                            <div class="health-bar">
+                                <div class="health-fill" id="hp-fill" style="width: 100%"></div>
+                            </div>
+                            <span class="bar-value" id="hp-value">100/100</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-label"><span class="icon-mp">🔋</span> MP</div>
+                            <div class="mana-bar">
+                                <div class="mana-fill" id="mp-fill" style="width: 100%"></div>
+                            </div>
+                            <span class="bar-value" id="mp-value">100/100</span>
+                        </div>
+                        <!-- Fatigue indicator circle -->
+                        <div class="fatigue-circle">
+                            <svg width="60" height="60" viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#0f4" stroke-width="3"></circle>
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#0f4" stroke-width="3" 
+                                        stroke-dasharray="157" stroke-dashoffset="0" id="fatigue-circle"></circle>
+                            </svg>
+                            <span class="fatigue-label">Fatigue</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid (2 columns) -->
+                <div class="stats-grid">
+                    <div class="stats-column left-column">
+                        <div class="stat-item">
+                            <span class="stat-name">STR</span>
+                            <span class="stat-value" id="str-value">10</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">AGI</span>
+                            <span class="stat-value" id="agi-value">10</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">PER</span>
+                            <span class="stat-value" id="per-value">10</span>
+                        </div>
+                    </div>
+                    <div class="stats-column right-column">
+                        <div class="stat-item">
+                            <span class="stat-name">VIT</span>
+                            <span class="stat-value" id="vit-value">10</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">INT</span>
+                            <span class="stat-value" id="int-value">10</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-name">AP</span>
+                            <span class="stat-value" id="skill-point-value">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <!-- Canvas for map drawing (hidden until needed) -->
+        <canvas id="game-canvas" width="800" height="600" style="position:absolute;top:0;left:0;z-index:0;display:none;"></canvas>
+        <main class="game-main">
+            <!-- Left side: Character Avatar -->
+            <div class="main-left">
+                <div class="character-avatar" id="character-avatar">
+                    <img src="image/Sun_Jin-Woo_panel.webp" alt="Sung Jinwoo" id="avatar-img">
+                </div>
+            </div>
+
+            <!-- Right side: Dungeons Grid -->
+            <div class="main-right">
+                <div class="dungeons-grid">
+                    <div class="dungeon-tile dungeon-gold">
+                        <div class="dungeon-icon">💰</div>
+                        <div class="dungeon-name">Gold Dungeon</div>
+                        <div class="dungeon-desc">Farm Gold</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-exp">
+                        <div class="dungeon-icon">⭐</div>
+                        <div class="dungeon-name">Experience Dungeon</div>
+                        <div class="dungeon-desc">Farm EXP</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-shadow">
+                        <div class="dungeon-icon">🌑</div>
+                        <div class="dungeon-name">Shadow Dungeon</div>
+                        <div class="dungeon-desc">Farm Shadow Fragments</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-commanders" id="commanders-btn">
+                        <div class="dungeon-icon">⚔️</div>
+                        <div class="dungeon-name">Commanders</div>
+                        <div class="dungeon-desc">Shadow Commanders Collected</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-quest">
+                        <div class="dungeon-icon">📋</div>
+                        <div class="dungeon-name">Daily Quests</div>
+                        <div class="dungeon-desc">Daily Missions</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-chunk" id="chunk-dungeon-btn">
+                        <div class="dungeon-icon">🔹</div>
+                        <div class="dungeon-name">Crystal Dungeon</div>
+                        <div class="dungeon-desc">Farm Crystal Chunk</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-keystone" id="keystone-btn">
+                        <div class="dungeon-icon">🔑</div>
+                        <div class="dungeon-name">Keystone Dungeons</div>
+                        <div class="dungeon-desc" id="keystone-desc">Locked - No Keys</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-power-rating" id="power-rating-btn" style="display: none;">
+                        <div class="dungeon-icon">�</div>
+                        <div class="dungeon-name">Power Rating</div>
+                        <div class="dungeon-desc">Hunter Strength Index</div>
+                    </div>
+                    <div class="dungeon-tile dungeon-unique-boss" id="unique-boss-btn">
+                        <div class="dungeon-icon">❓</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="game-footer">
+            <div class="footer-left">
+                <button class="footer-btn" id="bag-btn">
+                    <span class="btn-icon">🎒</span>
+                    <span class="btn-name">Inventory</span>
+                </button>
+                <button class="footer-btn" id="skills-btn">
+                    <span class="btn-icon">⚡</span>
+                    <span class="btn-name">Skills</span>
+                </button>
+                <button class="footer-btn" id="forge-btn">
+                    <span class="btn-icon"><img src="image/Forge icon.png" alt="Forge" style="width: 19px; height: 19px; vertical-align: middle;"></span>
+                    <span class="btn-name">Forge</span>
+                </button>
+                <button class="footer-btn" id="shop-btn">
+                    <span class="btn-icon">🏪</span>
+                    <span class="btn-name">Shop</span>
+                </button>
+            </div>
+
+            <div class="footer-right">
+                <button class="story-btn" id="story-btn">
+                    <span class="story-icon">📖</span>
+                    <span class="story-text">Main Story</span>
+                </button>
+            </div>
+        </footer>
+
+        <!-- Hidden containers for modal content -->
+        <div id="modal-overlay" class="modal-overlay hidden"></div>
+    </div>
+
+    <!-- MAIN MENU OVERLAY -->
+    <div id="main-menu" class="main-menu hidden">
+        <div class="main-menu-backdrop"></div>
+        <div class="main-menu-inner">
+            <div class="menu-header">
+                <div class="menu-title-group">
+                    <div class="menu-logo">⚔️ SOLO LEVELING</div>
+                    <div class="menu-subtitle"></div>
+                </div>
+                <button id="settings-btn-main" class="menu-settings-btn" title="Settings">⚙️</button>
+            </div>
+
+            <div class="menu-body">
+                <div class="menu-visual">
+                    <div class="menu-visual-overlay"></div>
+                    <div class="menu-visual-title"></div>
+                    <div class="menu-visual-description"></div>
+                    <div class="menu-glow-ring"></div>
+                    <div class="menu-shadow-fog"></div>
+                </div>
+
+                <div class="menu-panel">
+                    <button id="new-game-btn" class="menu-button">▶ BẮT ĐẦU CHƠI</button>
+                    <button id="continue-btn" class="menu-button">▶ TIẾP TỤC TRÒ CHƠI</button>
+                    <button id="exit-menu-btn" class="menu-button">▶ THOÁT</button>
+                </div>
+            </div>
+
+            <div class="menu-footer">
+                <div class="menu-version">Phiên bản v1.0</div>
+                <div class="menu-status" id="main-menu-status">Đã kết nối</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-new-game-modal" class="modal hidden">
+        <div class="confirm-panel">
+            <button class="status-close" id="close-new-game-confirm">×</button>
+            <div class="status-title">Bắt đầu lại</div>
+            <div class="confirm-message">Bạn có muốn bắt đầu một hành trình mới? Dữ liệu cũ sẽ bị ghi đè.</div>
+            <div class="confirm-actions">
+                <button id="confirm-new-game-btn" class="confirm-btn">Bắt đầu</button>
+                <button id="cancel-new-game-btn" class="confirm-btn secondary">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRIMSON DRAGON EMPEROR MODAL -->
+    <div id="crimson-dragon-modal" class="modal hidden">
+        <div class="battle-panel crimson-dragon-panel">
+            <button class="status-close" id="close-crimson-dragon-panel">×</button>
+            <div class="status-title">UNIQUE BOSS: CRIMSON DRAGON EMPEROR</div>
+            <div class="crimson-dragon-content">
+                <div class="crimson-dragon-image">
+                    <img src="image/JDriveRED.webp" alt="Crimson Dragon Emperor" style="width: 200px; height: 200px; border-radius: 10px;">
+                </div>
+                <div class="crimson-dragon-info">
+                    <div class="crimson-dragon-desc">
+                        <p><strong>Crimson Dragon Emperor</strong></p>
+                    </div>
+                    <div class="crimson-dragon-warning">
+                        <p style="color: red; font-weight: bold;">⚠️ WARNING: The gate to destruction stands wide open. The Crimson Dragon Emperor shows no mercy to those who defy the sacred order. Are you prepared to meet your ruin?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="crimson-dragon-actions">
+                <button class="battle-btn" id="start-crimson-dragon-battle">⚔️ START BATTLE</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
